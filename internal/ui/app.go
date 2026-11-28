@@ -47,12 +47,13 @@ type uniqueStringsMsg struct {
 	items []string
 }
 
-// currentContextMsg is the playlist Music is playing, to shuffle it or not.
-// It has no tracks when there is none.
+// currentContextMsg is the playlist Music is playing, to shuffle it or not, or
+// to play one of its tracks. It has no tracks when there is none.
 type currentContextMsg struct {
 	ctx     trackContext
 	tracks  []models.Track
 	shuffle bool
+	play    *models.QueueTrack // set to play it instead of setting shuffle
 }
 
 type queueMsg struct {
@@ -653,8 +654,15 @@ func (a *App) receiveNowPlaying(fresh models.NowPlaying) []tea.Cmd {
 		return []tea.Cmd{a.syncImage(), takeBack}
 	}
 	cmds := []tea.Cmd{a.syncImage(), fetchArtwork()}
+	if !a.hasContext() && track.Name != "" {
+		a.resumePlayback(track)
+	}
 	if a.hasContext() && track.Name != "" {
-		return append(cmds, a.locatePlaying())
+		cmds = append(cmds, a.locatePlaying())
+		if a.expected.Name != "" && track.Same(a.expected) {
+			cmds = append(cmds, a.rememberPlayback(track))
+		}
+		return cmds
 	}
 	return append(cmds, a.refreshQueue())
 }

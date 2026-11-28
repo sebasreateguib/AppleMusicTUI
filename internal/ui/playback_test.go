@@ -284,3 +284,47 @@ func TestPlayFromUpNext(t *testing.T) {
 		}
 	}
 }
+
+// Music goes on with Autoplay after a track started by a script, so a restart
+// takes the list over again, and only for the track the app started.
+func TestResumesTheListAfterARestart(t *testing.T) {
+	a := playingMix(t)
+	saved := a.config.Playing
+	if saved == nil || saved.Kind != mix.kind || saved.Value != mix.value || saved.Name != "Song10" {
+		t.Fatalf("saved %+v", saved)
+	}
+
+	b := newTestApp(t)
+	b.config.Playing = saved
+	b = send(t, b, tea.WindowSizeMsg{Width: 140, Height: 60}, playing(mixTracks()[9], 199.5, false),
+		tracksMsg{ctx: mix, tracks: mixTracks()})
+	if !b.hasContextualPlayback() || upNext(b)[1] != "Song11" {
+		t.Fatalf("did not take over: up next = %v", upNext(b))
+	}
+	if b.advanceCmd(b.nowPlayingAt) == nil || upNext(b)[0] != "Song11" {
+		t.Fatalf("did not go on with the list: %v", upNext(b))
+	}
+
+	c := newTestApp(t)
+	c.config.Playing = saved
+	c = send(t, c, tea.WindowSizeMsg{Width: 140, Height: 60}, playing(mixTracks()[3], 5, false),
+		tracksMsg{ctx: mix, tracks: mixTracks()})
+	if c.hasContext() {
+		t.Fatal("took over a track it did not start")
+	}
+}
+
+// Without a list of its own, Enter on Up Next takes Music's playlist over.
+func TestPlayFromMusicsUpNext(t *testing.T) {
+	var queue []models.QueueTrack
+	for i, tr := range mixTracks()[4:8] {
+		queue = append(queue, models.QueueTrack{Index: i + 5, Track: tr, IsCurrent: i == 0})
+	}
+	a := send(t, newTestApp(t), tea.WindowSizeMsg{Width: 140, Height: 60}, playing(mixTracks()[4], 5, false))
+	a = send(t, a, queueMsg{seq: a.queueSeq, tracks: queue}, press("5"), press("down"), press("down"), press("enter"))
+	qt := queue[2]
+	a = send(t, a, currentContextMsg{ctx: mix, tracks: mixTracks(), play: &qt})
+	if !a.hasContextualPlayback() || a.playback != mix || a.expected.Name != "Song07" || upNext(a)[1] != "Song08" {
+		t.Fatalf("context %v, expected %q, up next %v", a.playback, a.expected.Name, upNext(a))
+	}
+}

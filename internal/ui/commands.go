@@ -63,10 +63,9 @@ func fetchQueue(seq int) tea.Cmd {
 	}
 }
 
-// fetchCurrentContext asks what Music is playing, to then set shuffle.
-func fetchCurrentContext(shuffle bool) tea.Cmd {
+// fetchCurrentContext asks what Music is playing, to then do what msg says.
+func fetchCurrentContext(msg currentContextMsg) tea.Cmd {
 	return func() tea.Msg {
-		msg := currentContextMsg{shuffle: shuffle}
 		kind, value, err := applescript.GetCurrentContext()
 		if err != nil {
 			return msg

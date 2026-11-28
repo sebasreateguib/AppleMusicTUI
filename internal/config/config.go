@@ -12,6 +12,21 @@ import (
 type Config struct {
 	// PhotoArtwork shows the real album art instead of the pixelated one.
 	PhotoArtwork bool `json:"photo_artwork"`
+
+	// Playing is the last track the player started, and the list it is from.
+	// Music does not go on with that list by itself, so after a restart the
+	// player takes over again if the track is still playing.
+	Playing *Playing `json:"playing,omitempty"`
+}
+
+// Playing is a track of a list: Kind is "playlist", "artist", "album" or
+// "library", and Value the name of the playlist, artist or album.
+type Playing struct {
+	Kind   string `json:"kind"`
+	Value  string `json:"value"`
+	Name   string `json:"name"`
+	Artist string `json:"artist"`
+	Album  string `json:"album"`
 }
 
 const (

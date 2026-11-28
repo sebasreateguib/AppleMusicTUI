@@ -7,6 +7,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
+	"github.com/sebasreateguib/applemusictui/internal/config"
 	"github.com/sebasreateguib/applemusictui/internal/models"
 )
 
@@ -263,6 +264,51 @@ func (a *App) locatePlaying() tea.Cmd {
 	return a.refreshQueue()
 }
 
+// playInMusicsPlaylist makes the playlist Music is playing the context, and
+// plays msg.play from it.
+func (a *App) playInMusicsPlaylist(msg currentContextMsg) tea.Cmd {
+	if a.hasContextualPlayback() { // something was played meanwhile
+		return nil
+	}
+	qt := *msg.play
+	index := qt.Index
+	if index < 1 || index > len(msg.tracks) || !msg.tracks[index-1].Same(qt.Track) {
+		index = slices.IndexFunc(msg.tracks, qt.Track.Same) + 1
+	}
+	if index == 0 { // not a playlist the app can read
+		return doPlayInCurrentPlaylist(qt.Index)
+	}
+	a.trackCache[msg.ctx] = msg.tracks
+	a.setPlaybackContext(msg.ctx, 0)
+	return a.playIndex(index)
+}
+
+// rememberPlayback saves the track the app is playing and its list, for
+// resumePlayback.
+func (a *App) rememberPlayback(track models.Track) tea.Cmd {
+	playing := &config.Playing{
+		Kind: a.playback.kind, Value: a.playback.value,
+		Name: track.Name, Artist: track.Artist, Album: track.Album,
+	}
+	if a.config.Playing != nil && *a.config.Playing == *playing {
+		return nil
+	}
+	a.config.Playing = playing
+	cfg := a.config
+	return func() tea.Msg { return configSavedMsg{config.Save(cfg)} }
+}
+
+// resumePlayback takes over again the list the app was playing before it was
+// closed, if Music is still on the track the app started.
+func (a *App) resumePlayback(track models.Track) {
+	p := a.config.Playing
+	if p == nil || !track.Same(models.Track{Name: p.Name, Artist: p.Artist, Album: p.Album}) {
+		return
+	}
+	a.setPlaybackContext(trackContext{p.Kind, p.Value}, 0) // see locatePlaying
+	a.expected = track
+}
+
 // toggleShuffle turns shuffle on or off. Without a context it first adopts the
 // playlist Music is playing, so that the order is known.
 func (a *App) toggleShuffle() tea.Cmd {
@@ -270,7 +316,7 @@ func (a *App) toggleShuffle() tea.Cmd {
 	if a.hasContextualPlayback() {
 		return a.setShuffle(on)
 	}
-	return fetchCurrentContext(on)
+	return fetchCurrentContext(currentContextMsg{shuffle: on})
 }
 
 func (a *App) setShuffle(on bool) tea.Cmd {
@@ -282,8 +328,11 @@ func (a *App) setShuffle(on bool) tea.Cmd {
 	return tea.Batch(doSetShuffle(on), a.refreshQueue())
 }
 
-// receiveCurrentContext finishes toggleShuffle.
+// receiveCurrentContext finishes toggleShuffle and playQueued.
 func (a *App) receiveCurrentContext(msg currentContextMsg) tea.Cmd {
+	if msg.play != nil {
+		return a.playInMusicsPlaylist(msg)
+	}
 	if a.hasContextualPlayback() { // something was played meanwhile
 		return a.setShuffle(msg.shuffle)
 	}

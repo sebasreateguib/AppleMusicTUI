@@ -187,8 +187,9 @@ func (a *App) playQueued() tea.Cmd {
 	if a.hasContextualPlayback() {
 		return a.playIndex(qt.Index)
 	}
-	// Up Next shows Music's own playlist.
-	return doPlayInCurrentPlaylist(qt.Index)
+	// Up Next shows Music's playlist. Music would go on with Autoplay after a
+	// track started by a script, so the app takes the playlist over.
+	return fetchCurrentContext(currentContextMsg{play: qt})
 }
 
 func (a *App) quit() tea.Cmd {

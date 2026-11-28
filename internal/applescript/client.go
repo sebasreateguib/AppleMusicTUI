@@ -376,9 +376,10 @@ tell application "Music"
 			set tr to track i of pl
 			set tName to name of tr
 			set tArtist to artist of tr
+			set tAlbum to album of tr
 			set isCurrent to "0"
 			if i is idx then set isCurrent to "1"
-			set output to output & i & "||" & tName & "||" & tArtist & "||" & isCurrent & "\n"
+			set output to output & i & "||" & tName & "||" & tArtist & "||" & tAlbum & "||" & isCurrent & "\n"
 		end repeat
 		return output
 	on error
@@ -398,8 +399,8 @@ end tell`
 		if line == "" {
 			continue
 		}
-		parts := strings.SplitN(line, "||", 4)
-		if len(parts) < 4 {
+		parts := strings.SplitN(line, "||", 5)
+		if len(parts) < 5 {
 			continue
 		}
 		idx, _ := strconv.Atoi(strings.TrimSpace(parts[0]))
@@ -408,8 +409,9 @@ end tell`
 			Track: models.Track{
 				Name:   strings.TrimSpace(parts[1]),
 				Artist: strings.TrimSpace(parts[2]),
+				Album:  strings.TrimSpace(parts[3]),
 			},
-			IsCurrent: strings.TrimSpace(parts[3]) == "1",
+			IsCurrent: strings.TrimSpace(parts[4]) == "1",
 		})
 	}
 	return tracks, nil
