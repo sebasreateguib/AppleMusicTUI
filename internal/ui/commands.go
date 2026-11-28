@@ -155,6 +155,15 @@ func doPlayTrackInContext(cType, cVal string, index int, shuffleAfter bool) tea.
 	}
 }
 
+func doPlayInCurrentPlaylist(index int) tea.Cmd {
+	return func() tea.Msg {
+		_ = applescript.PlayTrackInCurrentPlaylist(index)
+		time.Sleep(trackDelay)
+		np, _ := applescript.GetNowPlaying()
+		return nowPlayingMsg(np)
+	}
+}
+
 func doPlayLibraryTrack(track models.Track) tea.Cmd {
 	return func() tea.Msg {
 		_ = applescript.PlayTrackInLibrary(track)

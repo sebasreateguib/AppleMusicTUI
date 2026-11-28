@@ -10,9 +10,10 @@ import (
 	"github.com/sebasreateguib/applemusictui/internal/ui/theme"
 )
 
-// QueuePanel lists the current and upcoming tracks.
+// QueuePanel lists the current track, with those before and after it.
 type QueuePanel struct {
 	tracks        []models.QueueTrack
+	current       int    // position of the current track in tracks
 	note          string // shown below the tracks
 	cur           cursor
 	width, height int
@@ -28,15 +29,25 @@ func (q *QueuePanel) SetTracks(tracks []models.QueueTrack, note string) {
 		return
 	}
 	q.tracks, q.note = tracks, note
+	q.current = max(0, slices.IndexFunc(tracks, func(qt models.QueueTrack) bool { return qt.IsCurrent }))
 	q.cur.setTotal(len(tracks))
-	q.cur.set(0)
+	q.cur.set(q.current)
+	q.scrollToCurrent()
 	q.revision++
 }
 
 func (q *QueuePanel) SetSize(width, height int) {
 	q.width, q.height = width, height
 	q.cur.setRows(height - 2)
+	q.scrollToCurrent()
 	q.revision++
+}
+
+// scrollToCurrent shows a few of the tracks that came before the current one,
+// and leaves the rest of the panel to those that follow.
+func (q *QueuePanel) scrollToCurrent() {
+	q.cur.top = q.current - min(3, q.cur.rows/4)
+	q.cur.move(0)
 }
 
 func (q *QueuePanel) SetFocused(focused bool) {
@@ -50,6 +61,15 @@ func (q *QueuePanel) HandleKey(key string) {
 	if q.cur.handleKey(key) {
 		q.revision++
 	}
+}
+
+// Selected returns the selected track, or nil if there are none.
+func (q *QueuePanel) Selected() *models.QueueTrack {
+	if len(q.tracks) == 0 {
+		return nil
+	}
+	qt := q.tracks[q.cur.index]
+	return &qt
 }
 
 // Revision changes whenever View would render something else.
@@ -83,6 +103,9 @@ func (q *QueuePanel) row(i, width int) string {
 	qt := q.tracks[i]
 	name, artist := theme.Text, theme.Dim
 	marker := "  "
+	if i < q.current { // already played
+		name = theme.Dim
+	}
 	if qt.IsCurrent {
 		marker = "▶ "
 		name = theme.Active

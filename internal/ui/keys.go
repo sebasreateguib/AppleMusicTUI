@@ -155,6 +155,9 @@ func (a *App) open() tea.Cmd {
 	case a.focus == panelTracks:
 		return a.playSelected()
 
+	case a.focus == panelQueue:
+		return a.playQueued()
+
 	default:
 		return nil
 	}
@@ -173,6 +176,19 @@ func (a *App) playSelected() tea.Cmd {
 	}
 	a.setPlaybackContext(a.context, 0)
 	return a.playIndex(a.tracks.SelectedIndex())
+}
+
+// playQueued jumps to the selected track of Up Next.
+func (a *App) playQueued() tea.Cmd {
+	qt := a.queue.Selected()
+	if qt == nil || qt.Index < 1 {
+		return nil
+	}
+	if a.hasContextualPlayback() {
+		return a.playIndex(qt.Index)
+	}
+	// Up Next shows Music's own playlist.
+	return doPlayInCurrentPlaylist(qt.Index)
 }
 
 func (a *App) quit() tea.Cmd {

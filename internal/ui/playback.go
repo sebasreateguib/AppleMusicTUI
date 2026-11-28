@@ -11,8 +11,10 @@ import (
 )
 
 const (
-	// queueAhead is how many upcoming tracks Up Next lists.
-	queueAhead = 30
+	// queueAhead is how many upcoming tracks Up Next lists, and queueBehind
+	// how many of those that came before the current one.
+	queueAhead  = 30
+	queueBehind = 30
 
 	// advanceBefore is how long before the end of a track the next one is
 	// started. It covers the time Music takes to report the position and to
@@ -218,9 +220,12 @@ func (a *App) refreshQueue() tea.Cmd {
 	}
 
 	var queue []models.QueueTrack
-	for d := 0; d <= queueAhead; d++ {
+	for d := -queueBehind; d <= queueAhead; d++ {
 		index := a.step(d)
 		if index < 1 || index > len(tracks) {
+			if d < 0 {
+				continue // before the start of the list
+			}
 			break
 		}
 		queue = append(queue, models.QueueTrack{Index: index, Track: tracks[index-1], IsCurrent: d == 0})
@@ -235,7 +240,8 @@ func (a *App) receiveQueue(msg queueMsg) {
 		return
 	}
 	if a.nowPlaying.ShuffleEnabled && len(msg.tracks) > 1 {
-		a.queue.SetTracks(msg.tracks[:1], "Shuffled by Music, which does not share its order")
+		current := slices.DeleteFunc(slices.Clone(msg.tracks), func(qt models.QueueTrack) bool { return !qt.IsCurrent })
+		a.queue.SetTracks(current, "Shuffled by Music, which does not share its order")
 		return
 	}
 	a.queue.SetTracks(msg.tracks, "")

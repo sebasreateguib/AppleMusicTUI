@@ -366,11 +366,13 @@ tell application "Music"
 		set idx to index of t
 		set total to count of tracks of pl
 		
+		set minIdx to idx - 10
+		if minIdx < 1 then set minIdx to 1
 		set maxIdx to idx + 10
 		if maxIdx > total then set maxIdx to total
 		
 		set output to ""
-		repeat with i from idx to maxIdx
+		repeat with i from minIdx to maxIdx
 			set tr to track i of pl
 			set tName to name of tr
 			set tArtist to artist of tr
@@ -411,6 +413,12 @@ end tell`
 		})
 	}
 	return tracks, nil
+}
+
+// PlayTrackInCurrentPlaylist plays the track at the 1-based index of the
+// playlist Music is playing, as listed by GetQueueTracks.
+func PlayTrackInCurrentPlaylist(index int) error {
+	return runSilent(fmt.Sprintf(`tell application "Music" to play track %d of current playlist`, index))
 }
 
 // --- Search ---

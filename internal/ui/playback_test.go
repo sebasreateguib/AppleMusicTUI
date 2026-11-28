@@ -27,10 +27,13 @@ func playing(track models.Track, position float64, shuffle bool) nowPlayingMsg {
 	return nowPlayingMsg{Track: track, State: models.StatePlaying, Position: position, ShuffleEnabled: shuffle}
 }
 
-// upNext returns the names on the Up Next panel.
+// upNext returns the names on the Up Next panel, from the current track on.
 func upNext(a App) []string {
 	var names []string
 	for _, l := range strings.Split(ansi.Strip(a.queue.View()), "\n") {
+		if len(names) == 0 && !strings.Contains(l, "▶") {
+			continue // played before
+		}
 		if _, rest, ok := strings.Cut(l, "Song"); ok {
 			names = append(names, "Song"+rest[:2])
 		}
@@ -256,5 +259,28 @@ func TestLeavingTheListKeepsItsOrder(t *testing.T) {
 	a = send(t, a, playing(models.Track{Name: "Suggested", Duration: 180}, 1, true), playing(mixTracks()[9], 1, true))
 	if got := upNext(a); !slices.Equal(got, want) {
 		t.Fatalf("got %v, want %v", got, want)
+	}
+}
+
+// Enter on Up Next jumps to that track, and the list goes on from it.
+func TestPlayFromUpNext(t *testing.T) {
+	for _, shuffle := range []bool{false, true} {
+		a := playingMix(t)
+		if shuffle {
+			a = send(t, a, press("s"))
+		}
+		before := upNext(a)
+		a = send(t, a, press("5"), press("down"), press("down"), press("down"), press("enter"))
+		if got := upNext(a); got[0] != before[3] || got[1] != before[4] {
+			t.Fatalf("shuffle %v: up next = %v, want it to start at %s of %v", shuffle, got, before[3], before)
+		}
+		if a.expected.Name != before[3] {
+			t.Fatalf("shuffle %v: expects %q, want %s", shuffle, a.expected.Name, before[3])
+		}
+		// Those that came before are still listed, above it.
+		view := ansi.Strip(a.queue.View())
+		if !strings.Contains(view, before[0]) || strings.Index(view, before[0]) > strings.Index(view, "▶") {
+			t.Fatalf("shuffle %v: %s is no longer above the current track:\n%s", shuffle, before[0], view)
+		}
 	}
 }
