@@ -46,7 +46,7 @@ func renderPlayer(np models.NowPlaying, width int, withTrack bool) string {
 	case models.StatePlaying:
 		title = "▶ Playing"
 	case models.StatePaused:
-		title = "┃┃ Paused"
+		title = "‖ Paused"
 	}
 
 	l := newPlayerLine(np, width, withTrack)
