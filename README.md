@@ -1,6 +1,13 @@
-# 🎵 Apple Music TUI
+```text
+    ___                __     __  ___           _     ________  ______
+   /   |  ____  ____  / /__  /  |/  /_  _______(_)___/_  __/ / / /  _/
+  / /| | / __ \/ __ \/ / _ \/ /|_/ / / / / ___/ / ___// / / / / // /
+ / ___ |/ /_/ / /_/ / /  __/ /  / / /_/ (__  ) / /__ / / / /_/ // /
+/_/  |_/ .___/ .___/_/\___/_/  /_/\__,_/____/_/\___//_/  \____/___/
+      /_/   /_/
+```
 
-> **⚠️ Work in Progress** — This project is actively under development. Features may be incomplete, unstable, or subject to change.
+> **Work in Progress** — This project is actively under development. Features may be incomplete, unstable, or subject to change.
 
 A terminal-based Apple Music player for macOS, built with Go. Browse your library and control playback from the command line, with a panel layout, real album art and a visualizer that follows the actual sound.
 
@@ -13,32 +20,34 @@ A terminal-based Apple Music player for macOS, built with Go. Browse your librar
   <br/>
 </div>
 
-## ✨ Features
+## Features
 
 **Library**
 
-- 🪟 **Panel layout** — Playlists, Artists, Albums, Tracks and Up Next on one screen, with a live preview of whatever is selected
-- 📚 **Full library browsing** — every song, playlist, artist and album, without paging
-- 🔍 **Search** — find songs by title, artist or album (up to 30 results)
+- **Panel layout** — Playlists, Artists, Albums, Tracks and Up Next on one screen, with a live preview of whatever is selected
+- **Full library browsing** — every song, playlist, artist and album, without paging
+- **Search** — find songs by title, artist or album (up to 30 results)
 
 **Playback**
 
-- 🖱️ **Seek with the mouse** — click or drag the progress bar to restart the song or jump to any moment
-- 🔀 **Shuffle & repeat** — a shuffle order of its own, so Up Next shows what really comes next; repeat off / all / one
-- 📜 **Up Next** — up to 30 upcoming tracks of the list you are playing
-- 🔊 **Volume control** — in steps of 5 %
+- **Plays the whole list** — the player starts each track of the list you chose, so Music does not switch to Autoplay after the first one
+- **Up Next** — the next 30 tracks of the list you are playing, and up to 30 that came before; press `Enter` on any of them to jump there
+- **Picks up where it left off** — if you close the player and open it again while its track is still playing, it goes on with the same list
+- **Seek with the mouse** — click or drag the progress bar to restart the song or jump to any moment
+- **Shuffle & repeat** — a shuffle order of its own, so Up Next shows what really comes next; repeat off / all / one
+- **Volume control** — in steps of 5 %
 
 **Looks**
 
-- 🎧 **Now Playing** — cover, title, artist, album and an audio format badge
-- 🖼️ **Album art** — drawn with Unicode blocks in any terminal, or as the real cover in Ghostty and Kitty (press `i`; the choice is remembered)
-- 📊 **Visualizer** — bars driven by the real audio output through [cava](https://github.com/karlstav/cava), at 60 fps
-- ⚡ **Light on the CPU** — panels are only rebuilt when something in them changes
-- 📐 **Adapts to the terminal** — from 60×16 cells up
+- **Now Playing** — cover, title, artist, album and an audio format badge
+- **Album art** — drawn with Unicode blocks in any terminal, or as the real cover in Ghostty and Kitty (press `i`; the choice is remembered)
+- **Visualizer** — bars driven by the real audio output through [cava](https://github.com/karlstav/cava), at 60 fps
+- **Light on the CPU** — a single AppleScript process answers every poll, and panels are only rebuilt when something in them changes
+- **Adapts to the terminal** — from 60×16 cells up
 
 <br/>
 
-## 📋 Requirements
+## Requirements
 
 - **macOS** with the **Music** app (controlled through AppleScript)
 - **Go 1.24+** to build
@@ -62,7 +71,7 @@ Grant them to your terminal. cava reads the system output directly, with no virt
 
 <br/>
 
-## 🚀 Getting Started
+## Getting Started
 
 ```bash
 git clone https://github.com/sebasreateguib/AppleMusicTUI.git
@@ -82,7 +91,17 @@ If Music is closed, the player shows its logo while it opens Music in the backgr
 
 <br/>
 
-## ⌨️ Keybindings
+## How playback works
+
+Music does not let other apps read its queue, and after a track started by a script it goes on with Autoplay instead of the rest of the list. So the player keeps the list itself: it shows it in Up Next and starts each track just before the previous one ends.
+
+This only works while the player is open. If you quit it, Music finishes the current track and then plays Autoplay suggestions. Open the player again before the track ends and it takes the list back over.
+
+Tracks you play from the Music app itself are left to Music. Up Next then shows the playlist Music is playing, and pressing `Enter` on one of its tracks hands that playlist to the player.
+
+<br/>
+
+## Keybindings
 
 Press `?` in the player to see them all.
 
@@ -92,7 +111,7 @@ Press `?` in the player to see them all.
 |-----|--------|
 | `1` – `5` | Focus Playlists / Artists / Albums / Tracks / Up Next |
 | `←` `→` / `h` `l` / `Tab` `Shift+Tab` | Previous / next panel |
-| `Enter` | Open the selection / play the track |
+| `Enter` | Open the selection / play the track (also in Up Next) |
 | `Esc` | Back to the list on the left |
 
 **Lists**
@@ -124,7 +143,7 @@ Press `?` in the player to see them all.
 | `?` | Help |
 | `q` / `Ctrl+C` | Quit |
 
-### 🖱️ Mouse
+### Mouse
 
 | Action | Effect |
 |--------|--------|
@@ -136,7 +155,7 @@ To select text with the mouse, hold `Shift` while dragging (`Option` in iTerm2).
 
 <br/>
 
-## 📐 Terminal size
+## Terminal size
 
 | Size | What is shown |
 |------|---------------|
@@ -147,7 +166,7 @@ To select text with the mouse, hold `Shift` while dragging (`Option` in iTerm2).
 
 <br/>
 
-## 🩺 Troubleshooting
+## Troubleshooting
 
 | Problem | Solution |
 |---------|----------|
@@ -156,10 +175,11 @@ To select text with the mouse, hold `Shift` while dragging (`Option` in iTerm2).
 | `Photo artwork needs Ghostty or Kitty` | Photo mode needs one of those terminals, and not inside tmux or another multiplexer |
 | `Music did not answer` | Check that Music is open and that *Automation* is allowed, then press `R` |
 | Up Next says `Shuffled by Music` | Music does not tell apps its own shuffle order. Play a track from the player, or toggle shuffle with `s` |
+| An Autoplay song plays instead of the next one in the list | The player was closed when the track ended. Keep it open, or open it again before the track ends |
 
 <br/>
 
-## 🗂️ Project Structure
+## Project Structure
 
 ```
 .
@@ -172,7 +192,7 @@ To select text with the mouse, hold `Shift` while dragging (`Option` in iTerm2).
     ├── applescript/         # macOS AppleScript bridge (playback, library queries)
     ├── artwork/             # Real album art (Kitty graphics protocol)
     ├── cava/                # cava child process (real audio levels)
-    ├── config/              # Saved preferences
+    ├── config/              # Saved preferences and the list being played
     ├── models/              # Shared data types (Track, Playlist, NowPlaying, etc.)
     └── ui/                  # TUI layout and rendering
         ├── app.go           # Main Bubble Tea model (Update loop, View)
@@ -187,7 +207,7 @@ To select text with the mouse, hold `Shift` while dragging (`Option` in iTerm2).
         └── panels/          # Frame, lists, now playing, visualizer, popups
 ```
 
-Preferences are stored in `~/Library/Application Support/applemusictui/config.json`.
+Preferences, and the list the player was last playing, are stored in `~/Library/Application Support/applemusictui/config.json`.
 
 Run the tests with:
 
@@ -197,7 +217,7 @@ go test ./...
 
 <br/>
 
-## 🛠️ Built With
+## Built With
 
 | Project | Purpose |
 |---------|---------|
@@ -209,7 +229,7 @@ go test ./...
 
 <br/>
 
-## 🚧 Next up:
+## Next up
 
 - [ ] Queue editing (reorder / remove tracks)
 - [ ] Lyrics view
@@ -217,6 +237,6 @@ go test ./...
 
 <br/>
 
-## 📄 License
+## License
 
 MIT — see `LICENSE` for details.
