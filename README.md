@@ -1,3 +1,5 @@
+# Apple Music TUI — a terminal player for Apple Music on macOS
+
 ```text
     ___                __     __  ___           _     ________  ______
    /   |  ____  ____  / /__  /  |/  /_  _______(_)___/_  __/ / / /  _/
