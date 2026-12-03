@@ -31,6 +31,7 @@ var helpBindings = []panels.Binding{
 	{Text: "Other"},
 	{Key: "/", Text: "Search the library"},
 	{Key: "i", Text: "Artwork: pixelated / photo"},
+	{Key: "v / V", Text: "Next visualizer style"},
 	{Key: "R", Text: "Refresh the library"},
 	{Key: "?", Text: "This help"},
 	{Key: "q", Text: "Quit"},
@@ -103,6 +104,8 @@ func (a *App) handleKey(msg tea.KeyMsg) tea.Cmd {
 		return a.toggleArtwork()
 	case "R":
 		return a.refresh()
+	case "v", "V", "shift+v":
+		return a.cycleVisualizer()
 	}
 
 	switch a.focus {

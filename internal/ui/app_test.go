@@ -13,6 +13,7 @@ import (
 	"github.com/sebasreateguib/applemusictui/internal/cava"
 	"github.com/sebasreateguib/applemusictui/internal/config"
 	"github.com/sebasreateguib/applemusictui/internal/models"
+	"github.com/sebasreateguib/applemusictui/internal/ui/panels"
 	"github.com/sebasreateguib/applemusictui/internal/ui/theme"
 )
 
@@ -124,6 +125,27 @@ func TestSearch(t *testing.T) {
 	a = send(t, a, press("esc"))
 	if a.context.kind != kindLibrary || a.tracks.Len() != 300 {
 		t.Fatalf("esc did not go back to the library: %v", a.context)
+	}
+}
+
+func TestVisualizerCyclesWithEitherCase(t *testing.T) {
+	a := NewApp(80, 30, config.Config{}, false)
+	defer a.Close()
+
+	for _, step := range []struct {
+		key  string
+		want panels.VisualizerStyle
+	}{
+		{key: "v", want: panels.VisualizerBarGraph},
+		{key: "V", want: panels.VisualizerHeadUnit},
+	} {
+		a = send(t, a, press(step.key))
+		if a.config.VisualizerStyle != string(step.want) {
+			t.Fatalf("key %q selected %q, want %q", step.key, a.config.VisualizerStyle, step.want)
+		}
+	}
+	if !strings.Contains(ansi.Strip(a.View()), "HeadUnit") {
+		t.Fatal("updated visualizer style is not shown in the app")
 	}
 }
 

@@ -178,6 +178,9 @@ type App struct {
 // NewApp creates the app. imagesSupported tells whether the terminal can show
 // real images (see artwork.Supported).
 func NewApp(width, height int, cfg config.Config, imagesSupported bool) App {
+	if !panels.IsVisualizerStyle(cfg.VisualizerStyle) {
+		cfg.VisualizerStyle = string(panels.VisualizerCava)
+	}
 	app := App{
 		sides: [sideLists]panels.SideList{
 			panels.NewSideList("1", "Playlists"),
@@ -315,6 +318,15 @@ func (a *App) toggleArtwork() tea.Cmd {
 		return configSavedMsg{config.Save(cfg)}
 	})
 	return tea.Batch(cmds...)
+}
+
+func (a *App) cycleVisualizer() tea.Cmd {
+	a.config.VisualizerStyle = string(panels.NextVisualizerStyle(a.config.VisualizerStyle))
+	a.setNotice("Visualizer: " + a.config.VisualizerStyle)
+	cfg := a.config
+	return func() tea.Msg {
+		return configSavedMsg{config.Save(cfg)}
+	}
 }
 
 func (a *App) setNotice(text string) {
@@ -733,7 +745,14 @@ func (a App) columns() [][]string {
 		return fitLines(a.tracks.View(), l.mainW, l.tracksH)
 	}))
 	if l.visH > 0 {
-		vis := panels.RenderVisualizerPanel(l.mainW, l.visH, a.visLevels, a.visualizerNotice())
+		vis := panels.RenderVisualizerPanel(
+			l.mainW,
+			l.visH,
+			a.visLevels,
+			a.visualizerNotice(),
+			panels.VisualizerStyle(a.config.VisualizerStyle),
+			a.tick,
+		)
 		main = append(main, strings.Split(vis, "\n")...)
 	}
 	if !l.wide() {

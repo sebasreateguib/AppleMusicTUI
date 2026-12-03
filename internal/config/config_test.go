@@ -28,3 +28,14 @@ func TestReadsPreferencesOfTheFormerName(t *testing.T) {
 		t.Fatal("the former preferences replaced the new ones")
 	}
 }
+
+func TestVisualizerStylePersists(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	want := Config{VisualizerStyle: "Outrun"}
+	if err := Save(want); err != nil {
+		t.Fatal(err)
+	}
+	if got := Load(); got.VisualizerStyle != want.VisualizerStyle {
+		t.Fatalf("visualizer style = %q, want %q", got.VisualizerStyle, want.VisualizerStyle)
+	}
+}

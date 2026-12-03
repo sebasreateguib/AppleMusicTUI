@@ -13,6 +13,9 @@ type Config struct {
 	// PhotoArtwork shows the real album art instead of the pixelated one.
 	PhotoArtwork bool `json:"photo_artwork"`
 
+	// VisualizerStyle is the selected audio visualizer renderer.
+	VisualizerStyle string `json:"visualizer_style,omitempty"`
+
 	// Playing is the last track the player started, and the list it is from.
 	// Music does not go on with that list by itself, so after a restart the
 	// player takes over again if the track is still playing.
